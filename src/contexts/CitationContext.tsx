@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { parseSnapshot, sampleAge } from './citationUtils';
+import { parseSnapshot } from './citationUtils';
 
 const KEY = 'scholar_snapshot_v2';
 const SOURCES = [
@@ -8,7 +8,7 @@ const SOURCES = [
 ];
 const empty = { date: null, citations: null, hIndex: null, paperCitations: new Map<string, number>() };
 type Snapshot = NonNullable<ReturnType<typeof parseSnapshot>> | typeof empty;
-const CitationContext = createContext<Snapshot & { stale: boolean }>({ ...empty, stale: false });
+const CitationContext = createContext<Snapshot>(empty);
 
 function cached(): Snapshot {
   try {
@@ -20,52 +20,43 @@ function cached(): Snapshot {
 
 export const CitationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [data, setData] = useState(cached);
-  const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
-    let current = cached();
+    const current = cached();
     let active = true;
-    let request: AbortController | undefined;
-    async function refresh() {
-      setNow(Date.now());
-      if (request || document.hidden) return;
+    let pending: AbortController | undefined;
+    async function loadSnapshot() {
       for (const url of SOURCES) {
-        const controller = new AbortController();
-        request = controller;
-        const timeout = window.setTimeout(() => controller.abort(), 7000);
+        const request = new AbortController();
+        pending = request;
+        const timeout = window.setTimeout(() => request.abort(), 7000);
         try {
-          const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+          const response = await fetch(url, { signal: request.signal, cache: 'no-cache' });
           if (!response.ok) continue;
           const raw = await response.json();
           const next = parseSnapshot(raw);
           if (!next || (current.date && next.date < current.date)) continue;
           if (!active) return;
-          current = next;
           setData(next);
           try { localStorage.setItem(KEY, JSON.stringify(raw)); } catch { /* Storage is optional. */ }
-          if (sampleAge(next.date) === 0) break;
+          return;
         } catch {
           if (!active) return;
           // Try the second source, then keep the last dated snapshot if offline.
         } finally {
           window.clearTimeout(timeout);
-          request = undefined;
+          pending = undefined;
         }
       }
     }
-    void refresh();
-    const timer = window.setInterval(refresh, 60 * 60 * 1000);
-    document.addEventListener('visibilitychange', refresh);
+    void loadSnapshot();
     return () => {
       active = false;
-      request?.abort();
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
+      pending?.abort();
     };
   }, []);
 
-  const stale = data.date !== null && sampleAge(data.date, now) >= 3;
-  return <CitationContext.Provider value={{ ...data, stale }}>{children}</CitationContext.Provider>;
+  return <CitationContext.Provider value={data}>{children}</CitationContext.Provider>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
