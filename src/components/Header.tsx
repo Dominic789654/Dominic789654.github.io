@@ -16,6 +16,11 @@ import { ScholarMetrics } from "./ScholarMetrics";
 
 const HIGHLIGHTS = [
   {
+    title: "UniPat AI · SPU",
+    href: "https://spu.unipat.ai",
+    description: "Co-first author of Science Prediction Universe, a benchmark for predicting experimental outcomes.",
+  },
+  {
     title: "NeurIPS 2026",
     description: "δ-mem accepted to NeurIPS 2026.",
   },
@@ -23,11 +28,6 @@ const HIGHLIGHTS = [
     title: "EMNLP 2026",
     description:
       "NestedKV and CondenseVLM accepted (main conference, poster).",
-  },
-  {
-    title: "UniPat",
-    description:
-      "Algorithm Research Intern since July 2026. SPU is out: a benchmark of hidden wet-lab outcomes for AI agents.",
   },
   {
     title: "NAACL 2027",
@@ -79,9 +79,10 @@ export const Header: React.FC = () => {
               transition={{ duration: 0.6, delay: 0.5 }}
               className="mt-3 flex flex-col items-center md:items-start gap-2"
             >
-              <p className="font-serif text-ink-3 dark:text-[#B8B2A6] text-lg">
-                Hong Kong University of Science and Technology (Guangzhou)
-              </p>
+              <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-5 font-serif text-lg text-ink-2 dark:text-[#D5D0C6]">
+                <p><a href="https://www.unipat.ai/" className="text-[#974629] font-semibold">UniPat AI</a> · Algorithm Research Intern</p>
+                <p>HKUST(GZ) · PhD Student</p>
+              </div>
               <ScholarMetrics />
             </motion.div>
 
@@ -160,7 +161,9 @@ export const Header: React.FC = () => {
                   className="border border-rule dark:border-[#4A443C] bg-paper dark:bg-[#2A2520] p-4 text-left"
                 >
                   <p className="font-mono text-xs font-medium tracking-wide text-accent dark:text-[#E89B7A]">
-                    {highlight.title}
+                    {highlight.href ? (
+                      <a className="text-[#974629]" href={highlight.href}>{highlight.title} ↗</a>
+                    ) : highlight.title}
                   </p>
                   <p className="mt-2 font-serif text-sm leading-6 text-ink-2 dark:text-[#D5D0C6]">
                     {highlight.description}

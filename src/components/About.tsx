@@ -8,21 +8,11 @@ export const About: React.FC = () => {
 
   const paragraphs = [
     {
-      id: 1,
-      content: (
-        <>
-          I study how to make language models more efficient and useful in
-          practice, from long-context inference and KV-cache compression to
-          token-efficient reasoning and agents that learn from experience.
-        </>
-      ),
-    },
-    {
       id: 4,
       content: (
         <>
-          At UniPat AI, I also work on evaluating whether language-model agents
-          can predict real wet-lab experimental outcomes, including the{" "}
+          At UniPat AI, I study whether language-model agents can predict
+          experimental outcomes. I co-authored the{" "}
           <a
             href="https://spu.unipat.ai"
             target="_blank"
@@ -31,6 +21,16 @@ export const About: React.FC = () => {
             Science Prediction Universe (SPU)
           </a>{" "}
           benchmark.
+        </>
+      ),
+    },
+    {
+      id: 1,
+      content: (
+        <>
+          I study how to make language models more efficient and useful in
+          practice, from long-context inference and KV-cache compression to
+          token-efficient reasoning and agents that learn from experience.
         </>
       ),
     },

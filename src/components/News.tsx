@@ -276,10 +276,10 @@ export const News: React.FC = () => {
           {(showEarlier ? newsItems : newsItems.slice(0, FRONT_COUNT)).map((item, idx) => (
             <motion.li
               key={item.id}
-              initial={{ opacity: 0, x: 40 }}
-              animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 40 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
               transition={{ duration: 0.4, delay: idx * 0.06 }}
-              className="grid grid-cols-[96px_1fr] gap-5 py-3 border-b border-rule-2 dark:border-[#3A3530] items-baseline"
+              className="grid sm:grid-cols-[96px_1fr] gap-1 sm:gap-5 py-3 border-b border-rule-2 dark:border-[#3A3530] items-baseline"
             >
               <span className="font-mono text-xs tracking-wide text-ink-3 dark:text-[#B8B2A6] uppercase whitespace-nowrap">
                 {item.date}
