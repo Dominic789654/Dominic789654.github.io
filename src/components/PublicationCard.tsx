@@ -102,7 +102,7 @@ export const PublicationCard: React.FC<PublicationCardProps> = ({
   );
 
   const typedTitle = useTypewriter(publication.title, animPhase >= 1);
-  const { paperCitations } = useCitations();
+  const { paperCitations, date, stale } = useCitations();
   const citationCount = getCitationCountForPaper(paperCitations, publication.title);
 
   useEffect(() => {
@@ -221,8 +221,8 @@ export const PublicationCard: React.FC<PublicationCardProps> = ({
           <span className="font-mono text-xs text-accent dark:text-[#E89B7A] bg-accent-soft dark:bg-[#E89B7A]/12 inline-block px-2.5 py-1 rounded">
             {publication.venue}
           </span>
-          {citationCount !== undefined && citationCount > 0 && (
-            <span className="font-mono text-xs text-ink-4 dark:text-[#9A958B]">
+          {!stale && date && citationCount !== undefined && citationCount > 0 && (
+            <span title={`Google Scholar · ${date}`} className="font-mono text-xs text-ink-4 dark:text-[#9A958B]">
               {citationCount} citation{citationCount !== 1 ? "s" : ""}
             </span>
           )}

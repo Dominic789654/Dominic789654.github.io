@@ -12,7 +12,7 @@ import {
 import avatar from "../assets/images/profile/avatar.jpeg";
 import cv from "../assets/cv/XiangLiu_resume_2026_1031.pdf";
 import { useTheme } from "../contexts/ThemeContext";
-import { useCitations } from "../contexts/CitationContext";
+import { ScholarMetrics } from "./ScholarMetrics";
 
 const HIGHLIGHTS = [
   {
@@ -37,7 +37,6 @@ const HIGHLIGHTS = [
 
 export const Header: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
-  const { citations, hIndex } = useCitations();
 
   return (
     <header className="relative bg-paper dark:bg-[#1C1915] border-b border-rule dark:border-[#4A443C] overflow-hidden">
@@ -78,33 +77,12 @@ export const Header: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="mt-3 flex items-center justify-center md:justify-start gap-3"
+              className="mt-3 flex flex-col items-center md:items-start gap-2"
             >
               <p className="font-serif text-ink-3 dark:text-[#B8B2A6] text-lg">
                 Hong Kong University of Science and Technology (Guangzhou)
               </p>
-              <a
-                href="https://scholar.google.com/citations?user=VtK5lwUAAAAJ"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-accent-soft dark:bg-[#E89B7A]/12 border border-accent/20 dark:border-[#E89B7A]/30 text-xs font-mono text-accent dark:text-[#E89B7A] transition-all duration-300 hover:bg-accent hover:text-white dark:hover:bg-[#E89B7A] dark:hover:text-[#1C1915] no-underline"
-              >
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path d="M12 24a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-24L0 9.5l4.838 3.94A8 8 0 0 1 12 9a8 8 0 0 1 7.162 4.44L24 9.5z" />
-                </svg>
-                <span>{citations ?? "..."}</span>
-                <span className="text-accent/60 dark:text-[#E89B7A]/60">citations</span>
-                {hIndex !== null && (
-                  <>
-                    <span className="text-accent/30 dark:text-[#E89B7A]/40 mx-0.5">·</span>
-                    <span className="text-accent/70 dark:text-[#E89B7A]/80">H-index {hIndex}</span>
-                  </>
-                )}
-              </a>
+              <ScholarMetrics />
             </motion.div>
 
             <motion.div

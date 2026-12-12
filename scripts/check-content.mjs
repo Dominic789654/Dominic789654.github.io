@@ -165,3 +165,24 @@ test('bilingual blog preserves routes, shared-prefill thesis and execution bound
   assert.match(english, /cold and warm caches/);
   assert.doesNotMatch(english, /22\.4%|user message, etc/);
 });
+
+const citationJs = ts.transpileModule(read('src/contexts/citationUtils.ts'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
+const { parseSnapshot, sampleAge, SCHOLAR_ID } = await import(`data:text/javascript;base64,${Buffer.from(citationJs).toString('base64')}`);
+
+test('Scholar dates roll over at midnight in Shanghai and reject invalid dates', () => {
+  assert.equal(sampleAge('2026-10-22', Date.parse('2026-10-24T15:59:59Z')), 2);
+  assert.equal(sampleAge('2026-10-22', Date.parse('2026-10-24T16:00:00Z')), 3);
+  assert.ok(Number.isNaN(sampleAge('2026-02-30')));
+});
+
+test('Scholar rejects malformed snapshots and keeps the highest count for duplicate titles', () => {
+  const record = { author_id: SCHOLAR_ID, date: '2024-01-01', total_citations: 15, h_index: 2,
+    papers: [{ title: 'Paper', citations: 12 }, { title: 'Paper', citations: 3 }] };
+  const sample = parseSnapshot(record);
+  assert.equal(sample.paperCitations.get('paper'), 12);
+  assert.equal(sample.date, record.date);
+  for (const patch of [{ date: '2099-12-01' }, { date: 'April 1' }, { author_id: 'other' },
+    { papers: [] }, { total_citations: -1 }, { h_index: 0 }, { h_index: 25 }, { papers: [null, null] }]) {
+    assert.equal(parseSnapshot({ ...record, ...patch }), null);
+  }
+});
