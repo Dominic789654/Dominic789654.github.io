@@ -1,92 +1,86 @@
-import React from "react";
-import { motion, useInView } from "framer-motion";
-import { SectionTitle } from "./SectionTitle";
+import { Signature } from "../lab/Signature";
+import { BarChart3, Github, GraduationCap, Mail, Twitter } from "lucide-react";
+import { Foil } from "../lab/Effects";
+import { OrganizationLogo } from "./OrganizationLogo";
+import { ScholarMetrics } from "./ScholarMetrics";
+import { SCHOLAR_ID } from "../contexts/citationUtils";
 
-export const About: React.FC = () => {
-  const containerRef = React.useRef(null);
-  const isInView = useInView(containerRef, { once: true, margin: "-100px" });
+const contacts = [
+  [Mail, "Email", "mailto:xliu886@connect.hkust-gz.edu.cn"],
+  [GraduationCap, "Google Scholar", `https://scholar.google.com/citations?user=${SCHOLAR_ID}`],
+  [Github, "GitHub", "https://github.com/Dominic789654"],
+  [Twitter, "X / Twitter", "https://twitter.com/Dominicliu12"],
+  [BarChart3, "Citation history", "https://dominic789654.github.io/scholar_tracker/"],
+] as const;
 
-  const paragraphs = [
-    {
-      id: 4,
-      content: (
-        <>
-          At UniPat AI, I study whether language-model agents can predict
-          experimental outcomes. I co-authored the{" "}
-          <a
-            href="https://spu.unipat.ai"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Science Prediction Universe (SPU)
-          </a>{" "}
-          benchmark.
-        </>
-      ),
-    },
-    {
-      id: 1,
-      content: (
-        <>
-          I study how to make language models more efficient and useful in
-          practice, from long-context inference and KV-cache compression to
-          token-efficient reasoning and agents that learn from experience.
-        </>
-      ),
-    },
-    {
-      id: 2,
-      content: (
-        <>
-          I am a PhD student in Data Science and Analytics (DSA) Thrust at the
-          Hong Kong University of Science and Technology (Guangzhou), advised
-          by{" "}
-          <a href="https://sites.google.com/view/chuxiaowen">
-            Prof. Xiaowen Chu
-          </a>{" "}
-          and{" "}
-          <a href="https://xuminghu.github.io/">
-            Prof. Xuming HU
-          </a>
-          . I was also a visiting PhD student at NYU Center for Data Science,
-          working with{" "}
-          <a href="https://eunsol.github.io/">
-            Prof. Eunsol Choi
-          </a>
-          , and previously a research intern at HKUST, working with{" "}
-          <a href="https://tongzhang-ml.org/">
-            Prof. Tong Zhang
-          </a>
-          .
-        </>
-      ),
-    },
-    {
-      id: 3,
-      content: (
-        <>
-          Before HKUST(GZ), I received an M.S. in Computer Science from HKU and
-          a B.S. in Computer Science from GMU.
-        </>
-      ),
-    },
-  ];
-
+export function About({ interactive }: { interactive: boolean }) {
   return (
-    <section id="about" className="py-8">
-      <SectionTitle icon="👋" title="About Me" />
-      <div ref={containerRef} className="mt-4 font-serif text-lg leading-relaxed space-y-4 text-ink-2 dark:text-[#D5D0C6]">
-        {paragraphs.map((para, idx) => (
-          <motion.p
-            key={para.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.5, delay: idx * 0.12 }}
+    <section className="intro" id="about" aria-labelledby="name">
+      <Foil compact />
+      <h1 id="name">
+        <Signature enabled={interactive} /> <span lang="zh">刘翔</span>
+      </h1>
+      <div className="social">
+        {contacts.map(([Icon, label, href]) => (
+          <a
+            key={label}
+            href={href}
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel="noopener noreferrer"
+            title={label}
+            aria-label={label}
           >
-            {para.content}
-          </motion.p>
+            <Icon strokeWidth={2} size={20} />
+          </a>
         ))}
+      </div>
+      <div className="affiliations">
+        <a href="https://www.unipat.ai/">
+          <OrganizationLogo org="unipat" />
+          <span>
+            UniPat AI<small>Research Intern</small>
+          </span>
+        </a>
+        <a href="https://dsa.hkust-gz.edu.cn/">
+          <OrganizationLogo org="guangzhou" />
+          <span>
+            HKUST(GZ)<small>PhD Student · DSA</small>
+          </span>
+        </a>
+      </div>
+      <div className={interactive ? "bio annotated" : "bio"}>
+        <p>
+          I’m a Research Intern at{" "}
+          <a href="https://www.unipat.ai/" className="scribble circle">
+            UniPat AI
+          </a>{" "}
+          and a PhD student in Data Science and Analytics at{" "}
+          <a href="https://dsa.hkust-gz.edu.cn/">HKUST(GZ)</a>, advised by{" "}
+          <a href="https://sites.google.com/view/chuxiaowen">Xiaowen Chu</a> and{" "}
+          <a href="https://xuminghu.github.io/">Xuming Hu</a>.
+        </p>
+        <p>
+          I work on <strong className="scribble highlight">AI for Scientific Discovery</strong>. I’m a
+          co-first author of <a href="#spu">Science Prediction Universe (SPU)</a>, a benchmark that asks
+          AI agents to predict experimental outcomes <span className="scribble underline">before</span>{" "}
+          seeing the measurements.
+        </p>
+        <p>
+          I also study how models use memory and computation. My work includes{" "}
+          <a href="https://arxiv.org/abs/2502.00299">ChunkKV</a> for long contexts,{" "}
+          <a href="https://arxiv.org/abs/2510.19669">DiffAdapt</a> for adaptive reasoning, and{" "}
+          <a href="https://arxiv.org/abs/2605.12357">δ-mem</a> for online memory.
+        </p>
+        <p>
+          I previously worked with <a href="https://eunsol.github.io/">Eunsol Choi</a> at the{" "}
+          <a href="https://cds.nyu.edu/">NYU Center for Data Science</a> and with{" "}
+          <a href="https://tongzhang-ml.org/">Tong Zhang</a> at HKUST.
+        </p>
+        <div className="metrics">
+          <ScholarMetrics />
+          <span>he/him</span>
+        </div>
       </div>
     </section>
   );
-};
+}

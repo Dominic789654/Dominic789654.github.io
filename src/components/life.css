@@ -1,0 +1,324 @@
+#life > .heading {
+  margin-bottom: 20px;
+}
+#interests,
+#landscapes {
+  scroll-margin-top: calc(var(--top) + 30px);
+}
+.open-landscapes,
+.back-album,
+.album-toolbar,
+.album-name,
+.scene-row,
+.scene-controls,
+.photo-picker,
+.photo-picker button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.open-landscapes,
+.back-album {
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--link);
+}
+.open-landscapes svg {
+  transition: transform 0.2s;
+}
+.open-landscapes:hover svg {
+  transform: translateX(3px);
+}
+.postcards,
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 25px);
+}
+:is(.postcards, .album-grid) button {
+  display: block;
+  align-self: start;
+  min-width: 0;
+  color: var(--ink);
+  line-height: 1.38;
+  font-weight: 560;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+:is(.postcards, .album-grid) button:hover {
+  color: var(--link);
+}
+.landscape-frame {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3/2;
+  background: var(--soft);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+#life .landscape-frame img,
+#life .scene-strip img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  transition: transform 0.35s;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.landscape-title {
+  display: block;
+  text-wrap: pretty;
+}
+:is(.postcards, .album-grid) button small {
+  margin-top: 3px;
+  font-weight: 430;
+  letter-spacing: 0;
+}
+.postcards[data-single="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.postcards[data-single="true"] .landscape-frame {
+  aspect-ratio: 2.4;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.postcards, .album-grid) button:hover img {
+    transform: scale(1.035);
+  }
+}
+#life .landscape-dialog {
+  width: min(1000px, 94vw);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  color: var(--body);
+  background: var(--surface);
+}
+.landscape-dialog::backdrop {
+  background: rgba(6, 12, 24, 0.72);
+}
+#life .landscape-dialog article {
+  padding: 0 clamp(16px, 2.5vw, 28px) 24px;
+}
+.album-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 70px;
+  gap: 16px;
+  background: var(--surface);
+}
+.album-name {
+  gap: 12px;
+  align-items: baseline;
+}
+.album-name h3 {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.album-name small {
+  font-size: 14px;
+}
+.album-toolbar .icon,
+.scene-controls .icon {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.album-toolbar .icon {
+  margin-left: auto;
+}
+.album-toolbar .icon:hover,
+.scene-controls .icon:hover {
+  color: var(--link);
+}
+.album-grid {
+  gap: 22px 18px;
+}
+.album-grid .landscape-frame {
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+.album-grid button {
+  scroll-margin-block: 80px 14px;
+}
+#life dialog[data-view="photo"] {
+  width: min(930px, 94vw);
+}
+#life dialog[data-view="photo"] article {
+  padding-bottom: 15px;
+}
+.landscape-dialog[data-view="photo"] .album-toolbar {
+  min-height: 60px;
+}
+.scene-count {
+  font-variant-numeric: tabular-nums;
+}
+.landscape-stage {
+  display: grid;
+  place-items: center;
+  height: min(54dvh, 62vw, 600px);
+  min-height: 120px;
+  border-radius: 9px;
+  background: var(--surface);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+#life .landscape-stage img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  min-height: 0;
+  max-height: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  padding: 0;
+  margin: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.scene-row {
+  justify-content: space-between;
+  min-height: 78px;
+  padding-block: 10px;
+}
+.scene-row h3 {
+  font-size: 18px;
+}
+.scene-row small {
+  margin-top: 2px;
+}
+.scene-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.scene-strip button {
+  flex: 0 0 clamp(52px, 9vw, 90px);
+  aspect-ratio: 1.55;
+  overflow: hidden;
+  border-radius: 7px;
+  opacity: 0.7;
+  outline-offset: 2px;
+}
+.scene-strip button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  opacity: 1;
+}
+.scene-strip button[aria-pressed="true"] {
+  outline: 2px solid var(--link);
+}
+.scene-strip button:focus-visible {
+  outline: 3px solid var(--ink);
+}
+.photo-picker {
+  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.photo-picker button {
+  font-size: 12px;
+  min-height: 24px;
+  color: var(--sub);
+  gap: 5px;
+}
+.photo-picker button:hover {
+  color: var(--link);
+}
+@media (max-width: 730px) {
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 12px;
+  }
+  .album-grid button {
+    font-size: 14px;
+  }
+  .album-name h3 {
+    font-size: 20px;
+  }
+  .album-toolbar {
+    min-height: 58px;
+  }
+  .album-toolbar .icon,
+  .scene-controls .icon {
+    width: 39px;
+    height: 39px;
+  }
+}
+@media (max-width: 680px) {
+  #life > .heading {
+    margin-bottom: 13px;
+    gap: 6px;
+  }
+  .open-landscapes {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .postcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .postcards button:first-child {
+    grid-column: 1/-1;
+  }
+  .postcards button:first-child .landscape-frame {
+    aspect-ratio: 1.76;
+  }
+  .postcards button {
+    font-size: 14px;
+  }
+  .landscape-frame {
+    margin-bottom: 7px;
+  }
+  :is(.postcards, .album-grid) button small {
+    font-size: 12px;
+  }
+  .scene-row h3 {
+    font-size: 16px;
+  }
+  .scene-row {
+    min-height: 68px;
+  }
+  .scene-strip button {
+    flex-basis: calc((100% - 30px) / 6);
+  }
+  .scene-strip {
+    padding-inline: 3px;
+  }
+  .scene-strip button {
+    min-width: 43px;
+    min-height: 34px;
+  }
+  .scene-controls {
+    gap: 5px;
+  }
+}
+@media (max-width: 375px) {
+  #landscapes {
+    font-size: 21px;
+  }
+  .open-landscapes {
+    font-size: 12px;
+  }
+  .album-grid button,
+  .postcards button {
+    font-size: 13px;
+  }
+  :is(.postcards, .album-grid) button small,
+  .scene-row small {
+    font-size: 11px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1000px) {
+  .mast .bar nav {
+    gap: 12px;
+    font-size: 12.5px;
+  }
+}

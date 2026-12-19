@@ -1,47 +1,64 @@
-import { ThemeProvider } from './contexts/ThemeContext';
-import { CitationProvider } from './contexts/CitationContext';
-import { Layout } from './components/Layout';
-import { Header } from './components/Header';
-import { ScrollProgress } from './components/ScrollProgress';
-import { TableOfContents } from './components/TableOfContents';
-import { About } from './components/About';
-import { News } from './components/News';
-import { Blog } from './components/Blog';
-import { Research } from './components/Research';
-import { FeaturedPapers } from './components/FeaturedPapers';
-import { Publications } from './components/Publications';
-import { Experience } from './components/Experience';
-import { Awards } from './components/Awards';
-import { Service } from './components/Service';
-import { Interests } from './components/Interests';
-import { Footer } from './components/Footer';
+import { useState, useCallback } from "react";
+import { LiveSwarm } from "./components/LiveSwarm";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import { CitationProvider } from "./contexts/CitationContext";
+import { Header } from "./components/Header";
+import { About } from "./components/About";
+import { News } from "./components/News";
+import { Blog } from "./components/Blog";
+import { ResearchMap } from "./components/ResearchMap";
+import { Research } from "./components/Research";
+import { FeaturedPapers } from "./components/FeaturedPapers";
+import { Publications } from "./components/Publications";
+import { Experience } from "./components/Experience";
+import { Awards } from "./components/Awards";
+import { Service } from "./components/Service";
+import { Interests } from "./components/Interests";
+import { Footer } from "./components/Footer";
+import "./lab/lab.css";
 
-function App() {
+function initialMotion() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const mode = new URLSearchParams(location.search).get("motion");
+  if (mode === "off" || mode === "play") return mode === "play";
+  try {
+    return localStorage.getItem("xl-motion") !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export default function App() {
+  const [playing, setPlaying] = useState(initialMotion);
+  const setMotion = useCallback((enabled: boolean) => {
+    setPlaying(enabled);
+    try {
+      localStorage.setItem("xl-motion", enabled ? "on" : "off");
+    } catch {
+      /* optional */
+    }
+  }, []);
+  const stop = useCallback(() => setMotion(false), [setMotion]);
   return (
     <ThemeProvider>
       <CitationProvider>
-        <Layout>
-          <ScrollProgress />
-          <TableOfContents />
-          <Header />
-          <main className="max-w-4xl mx-auto px-4 py-8">
-            <About />
-            <News />
-            <Blog />
-            <Research />
-            <FeaturedPapers />
-            <Experience />
-            <Publications part="selected" />
-            <Publications part="rest" />
-            <Awards />
-            <Service />
-            <Interests />
-          </main>
-          <Footer />
-        </Layout>
+        <Header enabled={playing} toggle={() => setMotion(!playing)} />
+        <main className="wrap" id="main">
+          <About interactive={playing} />
+          <FeaturedPapers />
+          <ResearchMap motion={playing} />
+          <Blog />
+          <News />
+          <Publications />
+          <Research />
+          <Experience />
+          <Awards />
+          <Service />
+          <Interests />
+        </main>
+        <Footer />
+        {playing && <LiveSwarm stop={stop} />}
       </CitationProvider>
     </ThemeProvider>
   );
 }
-
-export default App;

@@ -1,0 +1,195 @@
+#publications .pub-search {
+  gap: 10px;
+  min-width: 0;
+}
+.pub-search select {
+  min-width: 0;
+  width: 168px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--body);
+  border-radius: 9px;
+  padding: 0 10px;
+  height: 43px;
+  font:
+    500 14px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#publications .filter-info,
+.filter-info button,
+.resources .copy-bib {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--link);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 530;
+}
+#publications .filter-info {
+  justify-content: space-between;
+  color: var(--sub);
+  margin: 0 0 15px;
+  flex-wrap: wrap;
+}
+.resources .copy-bib:hover,
+.filter-info button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#publications .pub {
+  grid-template-columns: clamp(134px, 16vw, 194px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  gap: 0 clamp(18px, 2.3vw, 32px);
+  align-items: start;
+  padding: 23px 0;
+}
+.pub .thumb-link {
+  grid-row: 1/5;
+  min-width: 0;
+  align-self: center;
+}
+.paper-thumb {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  aspect-ratio: 5/3;
+  width: 100%;
+  background: var(--soft);
+}
+.paper-thumb img,
+.paper-thumb svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+.paper-thumb.hero {
+  background: #07080e;
+}
+.paper-thumb.hero img {
+  object-fit: contain;
+  padding: 4%;
+}
+.paper-thumb.diagram {
+  background: #fff;
+  border: 1px solid #e4e7ed;
+}
+.paper-thumb.diagram img {
+  object-fit: contain;
+  padding: 4%;
+}
+.pub .venue {
+  display: flex;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+  color: var(--sub);
+}
+.pub .venue small {
+  margin: 0;
+}
+.pub .resources {
+  gap: 6px 17px;
+}
+.pub .resources > a,
+.pub .resources > button {
+  min-height: 25px;
+}
+.resources .manual-copy {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.manual-copy textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  margin: 6px 0;
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 12px/1.6 monospace;
+  padding: 10px;
+}
+@media (max-width: 810px) {
+  #publications .pub-search {
+    width: 100%;
+  }
+  #publications .pub-search input {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (max-width: 720px) {
+  #publications .pub {
+    grid-template-columns: clamp(84px, 23vw, 128px) minmax(0, 1fr);
+    gap: 0 13px;
+    padding: 19px 0;
+  }
+  .pub .thumb-link {
+    grid-row: 1/3;
+    align-self: start;
+    margin-top: 2px;
+  }
+  .pub .venue {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .pub h3 {
+    font-size: 16px;
+    line-height: 1.32;
+  }
+  .pub > p,
+  .pub .resources {
+    grid-column: 1/-1;
+  }
+  .pub > p {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .pub .resources {
+    gap: 3px 16px;
+  }
+  .pub .resources > a,
+  .pub .resources > button {
+    min-height: 32px;
+  }
+  .pub-search select {
+    width: 42%;
+    height: 46px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 480px) {
+  #publications .pub-search {
+    gap: 6px;
+  }
+  #publications .pub-search input {
+    padding-inline: 9px;
+  }
+  #publications .pub-search input::placeholder {
+    font-size: 13px;
+  }
+}
+@media (min-width: 811px) {
+  #publications .pub-search select {
+    flex-shrink: 0;
+  }
+  #publications .pub-search input {
+    width: clamp(205px, 23vw, 290px);
+  }
+}
+@media (max-width: 370px) {
+  .pub-search select {
+    font-size: 12px;
+  }
+}

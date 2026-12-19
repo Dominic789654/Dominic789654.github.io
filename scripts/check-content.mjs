@@ -6,28 +6,14 @@ import { test } from 'node:test';
 import ts from 'typescript';
 
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const publicationsSource = read('src/components/Publications.tsx');
-const ast = ts.createSourceFile('Publications.tsx', publicationsSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const literal = (node) => {
-  if (ts.isStringLiteralLike(node)) return node.text;
-  if (ts.isNumericLiteral(node)) return Number(node.text);
-  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
-  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
-  if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal);
-  if (ts.isObjectLiteralExpression(node)) return Object.fromEntries(node.properties.map((property) => [property.name.text, literal(property.initializer)]));
-  throw new Error(`Unsupported content expression: ${node.getText(ast)}`);
-};
-const declarations = {};
-const visit = (node) => {
-  if (ts.isVariableDeclaration(node) && ['selectedPublications', 'preprints', 'fullPublications', 'TOPIC_OF'].includes(node.name.getText(ast))) {
-    declarations[node.name.getText(ast)] = literal(node.initializer);
-  }
-  ts.forEachChild(node, visit);
-};
-visit(ast);
-const { selectedPublications, preprints, fullPublications, TOPIC_OF } = declarations;
-const statsJs = ts.transpileModule(read('src/components/publicationStats.ts'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
-const { publicationCategory, summarizePublications } = await import(`data:text/javascript;base64,${Buffer.from(statsJs).toString('base64')}`);
+
+async function loadModule(path) {
+  const js = ts.transpileModule(read(path), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+}
+const { selectedPublications, preprints, fullPublications, TOPIC_OF, tracks, trackOf, venueOf } = await loadModule('src/components/publicationData.ts');
+const { publicationCategory, summarizePublications } = await loadModule('src/components/publicationStats.ts');
+const { indexBibliography } = await loadModule('src/components/bibliography.ts');
 const bib = read('public/publications.bib');
 const paper = (id) => fullPublications.find((entry) => entry.id === id);
 
@@ -129,7 +115,8 @@ test('one AGI vision remains, experience uses years, and dated news is newest-fi
   assert.equal((copy.match(/accelerating the arrival of AGI/g) ?? []).length, 1);
   const experience = read('src/components/Experience.tsx');
   for (const match of experience.matchAll(/period: "([^"]+)"/g)) assert.match(match[1], /^\d{4}(?:–(?:\d{4}|Present))?$/);
-  assert.ok(experience.includes('Algorithm Research Intern.'));
+  assert.match(experience, /organization:\s*"UniPat AI"[^}]*"Research Intern\. Co-first author/);
+  assert.doesNotMatch(copy + experience + read('src/components/News.tsx'), /Algorithm\s+Research\s+Intern/i);
   const news = read('src/components/News.tsx');
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const dates = [...news.matchAll(/date: "([A-Za-z]{3}) (\d{4})"/g)].map(([, month, year]) => Number(year) * 12 + months.indexOf(month));
@@ -185,4 +172,66 @@ test('Scholar rejects malformed snapshots and keeps the highest count for duplic
     { papers: [] }, { total_citations: -1 }, { h_index: 0 }, { h_index: 25 }, { papers: [null, null] }]) {
     assert.equal(parseSnapshot({ ...record, ...patch }), null);
   }
+});
+
+test('SPU uses the project hero, the official banner and a separate original figure', () => {
+  const feature = read('src/components/FeaturedPapers.tsx');
+  assert.match(feature, /id="spu"/);
+  assert.match(feature, /spu-hero\.webp/);
+  assert.match(feature, /spu-banner\.webp/);
+  assert.match(feature, /selected\.figure/);
+  assert.match(read('src/components/About.tsx'), /href="#spu"/);
+  for (const name of ['spu-hero.webp', 'spu-banner.webp', 'spu.png']) {
+    assert.ok(fs.statSync(new URL(`../src/assets/images/papers/${name}`, import.meta.url)).size > 0);
+  }
+});
+
+test('the map, venue filters and bibliography use the same unique paper IDs', () => {
+  const index = indexBibliography(bib, fullPublications);
+  const papers = fullPublications.filter(p => !p.isPreview);
+  assert.equal(index.size, papers.length);
+  assert.equal(new Set([...index.values()].map(r => r.bib)).size, papers.length);
+  for (const p of papers) {
+    const entry = index.get(p.id);
+    assert.ok(entry, p.title);
+    assert.ok(entry.year >= 2023 && entry.year < 2100);
+    assert.ok(tracks.includes(trackOf(p)));
+    assert.ok(venueOf(p));
+    assert.ok(bib.includes(entry.bib));
+  }
+  assert.ok(!index.has(45));
+  assert.match(index.get(51).bib, /^@misc\{spu2026,/);
+  assert.match(index.get(43).bib, /^@inproceedings\{lei2026deltamem,/);
+  assert.equal(venueOf(paper(48)), 'FinNLP');
+  assert.equal(trackOf(paper(51)).slug, 'science');
+  for (const p of [...selectedPublications, ...preprints]) assert.equal(p, paper(p.id));
+});
+
+test('production homepage mounts directly at root, embeds sanitized landscapes, and preserves repo assets', () => {
+  const app = read('src/App.tsx');
+  assert.doesNotMatch(app, /#lab\//);
+  assert.match(read('index.html'), /<title>Xiang Liu/);
+  assert.doesNotMatch(read('index.html'), /Motion Lab/);
+  assert.doesNotMatch(read('src/components/Footer.tsx'), /Motion Lab|#lab\//);
+  for (const name of ['Experiments', 'Signature', 'Effects']) {
+    const src = read(`src/lab/${name}.tsx`).replace(/<em>刘翔<\/em>/g, '');
+    assert.doesNotMatch(src, /[\u4e00-\u9fff]/, `Unexpected Chinese UI text in src/lab/${name}.tsx`);
+  }
+  const interests = read('src/components/Interests.tsx');
+  assert.doesNotMatch(interests, /life-pictures|localPreview/);
+  for (const photo of [
+    'brooklyn-sunset.webp',
+    'la-jolla.webp',
+    'erhai.webp',
+    'pigeon-point.webp',
+    'summer-ridges.webp',
+    'bear-mountain.webp',
+  ]) {
+    assert.ok(interests.includes(photo), `Missing import for ${photo}`);
+    const bytes = fs.readFileSync(new URL(`../src/assets/images/photos/${photo}`, import.meta.url));
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', photo);
+    assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8 ', photo);
+    assert.equal(bytes.readUInt32LE(16) + 20, bytes.length, `${photo} must be single-chunk VP8 with no metadata`);
+  }
+  assert.ok(fs.existsSync(new URL('../public/talks/interview-pitch.html', import.meta.url)));
 });

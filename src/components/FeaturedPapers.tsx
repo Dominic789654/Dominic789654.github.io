@@ -1,210 +1,200 @@
-import React from 'react';
-import { motion, useInView } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
-import { SectionTitle } from './SectionTitle';
-import spuFig from '../assets/images/papers/spu.png';
-import dmemFig from '../assets/images/papers/dmem.png';
-import nestedkvFig from '../assets/images/papers/nestedkv.png';
-import condenseFig from '../assets/images/papers/condensevlm.png';
-import macaronFig from '../assets/images/papers/macaron.png';
-import mindlabLogo from '../assets/images/papers/mindlab-logo.svg';
-import semanticIntegrityFig from '../assets/images/papers/semantic-integrity.png';
-import mdnFig from '../assets/images/papers/mdn.png';
-import diffadaptFig from '../assets/images/papers/diffadapt.png';
-import reasoningServingFig from '../assets/images/papers/reasoning-serving.png';
-
-interface FeaturedPaper {
-  id: string;
-  title: string;
-  venue: string;
-  oneliner: string;
-  figure: string;
-  link: string;
-  logo?: string;
-  coverage?: { label: string; url: string };
-}
-
-const featured: FeaturedPaper[] = [
-  {
-    id: 'spu',
-    title: 'Science Prediction Universe',
-    venue: 'arXiv preprint',
-    oneliner:
-      'A UniPat AI benchmark of hidden wet-lab outcomes. Agents predict and rank real experimental results on 100 public tasks and 16 private tasks from unpublished experiments.',
-    figure: spuFig,
-    link: 'https://spu.unipat.ai',
-  },
-  {
-    id: 'dmem',
-    title: 'δ-mem: Efficient Online Memory for Large Language Models',
-    venue: 'NeurIPS 2026',
-    oneliner:
-      'A compact online memory state on a frozen attention backbone, updated by a delta rule, for long-term assistants and agents.',
-    figure: dmemFig,
-    link: 'https://arxiv.org/abs/2605.12357',
-  },
-  {
-    id: 'nestedkv',
-    title: 'NestedKV: Nested Memory Routing for Long-Context KV Cache Compression',
-    venue: 'EMNLP 2026 Main, Poster',
-    oneliner:
-      'Training-free KV cache compression that scores tokens against global, block-level, and recent key anchors, then routes high-surprise tokens to the strongest scale.',
-    figure: nestedkvFig,
-    link: 'https://aclanthology.org/2026.emnlp-main.462/',
-  },
-  {
-    id: 'condensevlm',
-    title:
-      'From Saliency Ranking to Evidence Preservation: Visual Token Condensation for Efficient Multimodal Reasoning',
-    venue: 'EMNLP 2026 Main, Poster',
-    oneliner:
-      'CondenseVLM keeps salient, contextual, and spatially compatible visual evidence instead of ranking patches by a single saliency score.',
-    figure: condenseFig,
-    link: 'https://aclanthology.org/2026.emnlp-main.771/',
-  },
-  {
-    id: 'macaron-v1',
-    title: 'Macaron v1 (Preview): A Personal Agent for Everyday Life',
-    venue: 'Macaron AI · 2026',
-    oneliner:
-      'Built during my Mind Lab internship, which ended in July 2026. Macaron v1 is a personal agent for everyday life, with strong results on Macaron Livingbench, A2UI Bench, VitaBench, and PinchBench.',
-    figure: macaronFig,
-    link: 'https://macaron.im/mindlab/research/macaron-v1-preview',
-    logo: mindlabLogo,
-    coverage: {
-      label: '机器之心',
-      url: 'https://mp.weixin.qq.com/s/RwHYeilWaq9cUEuaymFqkg',
-    },
-  },
-  {
-    id: 'semantic-integrity',
-    title: 'Semantic Integrity Matters: Benchmarking and Preserving High-Density Reasoning in KV Cache Compression',
-    venue: 'ICML 2026',
-    oneliner:
-      'KV cache compression can silently damage dense reasoning traces. We benchmark semantic integrity and study how to preserve reasoning-critical context under compression.',
-    figure: semanticIntegrityFig,
-    link: 'https://arxiv.org/abs/2502.01941',
-  },
-  {
-    id: 'mdn',
-    title: 'MDN: Parallelizing Stepwise Momentum for Delta Linear Attention',
-    venue: 'ICML 2026',
-    oneliner:
-      'Delta linear attention is bottlenecked by stepwise momentum. MDN parallelizes the recurrence so long-context sequence modeling can keep momentum without serial decoding costs.',
-    figure: mdnFig,
-    link: 'https://arxiv.org/abs/2605.05838',
-  },
-  {
-    id: 'diffadapt',
-    title: 'DiffAdapt: Difficulty-Adaptive Reasoning for Token-Efficient LLM Inference',
-    venue: 'ICLR 2026',
-    oneliner:
-      'Reasoning models overthink easy questions and underthink hard ones — a U-shaped entropy curve we visualise across difficulty. DiffAdapt adapts compute per-difficulty, cutting tokens without losing accuracy.',
-    figure: diffadaptFig,
-    link: 'https://arxiv.org/abs/2510.19669',
-  },
-  {
-    id: 'reasoning-serving',
-    title: 'Reasoning Language Model Inference Serving Unveiled: An Empirical Study',
-    venue: 'ICLR 2026',
-    oneliner:
-      'Reasoning workloads shift inference bottlenecks through longer traces, bursty token budgets, and scheduler pressure. This study maps where serving systems spend time.',
-    figure: reasoningServingFig,
-    link: 'https://arxiv.org/pdf/2510.18672',
-  },
-];
-
-const PaperCard: React.FC<{ paper: FeaturedPaper; index: number }> = ({ paper, index }) => {
-  const ref = React.useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-80px' });
-
+import spuBanner from "../assets/images/papers/spu-banner.webp";
+import spuVisual from "../assets/images/papers/spu-hero.webp";
+import unipat from "../assets/images/profile/unipat.svg";
+import "./spotlight.css";
+import { useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
+import { projects } from "../lab/papers";
+import { Experiment, Mosaic } from "../lab/Experiments";
+import { covers } from "./paperImages";
+export function FeaturedPapers() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+  const selected = projects[index];
+  const [poster, setPoster] = useState(false);
+  const [experiment, setExperiment] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [transition, setTransition] = useState<boolean | null>(null);
+  const selectView = (cover: boolean) => {
+    setPoster(false);
+    if (index !== 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTransition(null);
+      setExperiment(cover);
+    } else {
+      setTransition(cover === experiment ? null : cover);
+    }
+  };
+  const showProject = (i: number) => {
+    setIndex(i);
+    setPoster(false);
+    setTransition(null);
+    setExperiment(true);
+    setOpen(true);
+    dialog.current?.showModal();
+    if (dialog.current) dialog.current.scrollTop = 0;
+  };
   return (
-    <motion.a
-      ref={ref}
-      href={paper.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-      transition={{ duration: 0.55, delay: index * 0.12, ease: 'easeOut' }}
-      className="no-underline group block border border-rule dark:border-[#4A443C] bg-paper dark:bg-[#2A2520] overflow-hidden transition-all duration-300 hover:border-accent/40 dark:hover:border-[#E89B7A]/40"
-    >
-      <div className="aspect-[16/7] overflow-hidden bg-white dark:bg-[#F7F3EA] border-b border-rule dark:border-[#4A443C]">
-        <img
-          src={paper.figure}
-          alt={`${paper.title} — figure`}
-          loading="lazy"
-          className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-[1.015]"
-        />
+    <section id="featured">
+      <div className="heading">
+        <h2>Selected research</h2>
+        <a href="#publications">
+          Publications <ArrowRight size={16} />
+        </a>
       </div>
-      <div className="p-5 md:p-6">
-        <div className="flex items-center gap-2.5">
-          {paper.logo && (
-            <span className="inline-flex items-center rounded bg-white px-2 py-1 ring-1 ring-rule/60 dark:ring-white/20">
-              <img
-                src={paper.logo}
-                alt="Macaron AI Mind Lab"
-                className="h-3.5 w-auto"
-                loading="lazy"
-              />
-            </span>
-          )}
-          <p className="font-mono text-xs tracking-widest uppercase text-accent dark:text-[#E89B7A]">
-            {paper.venue}
-          </p>
-        </div>
-        <h3 className="mt-2 font-serif text-lg md:text-xl font-medium text-ink dark:text-[#E8E4DC] leading-snug group-hover:text-accent dark:group-hover:text-[#E89B7A] transition-colors">
-          {paper.title}
-        </h3>
-        <p className="mt-3 font-serif text-[15px] leading-relaxed text-ink-2 dark:text-[#D5D0C6]">
-          {paper.oneliner}
-        </p>
-        {paper.coverage && (
-          <div className="mt-3">
-            <span
-              role="link"
-              tabIndex={0}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                window.open(
-                  paper.coverage!.url,
-                  '_blank',
-                  'noopener,noreferrer',
-                );
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  window.open(
-                    paper.coverage!.url,
-                    '_blank',
-                    'noopener,noreferrer',
-                  );
-                }
-              }}
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-accent dark:text-[#E89B7A] border-b border-dotted border-accent/40 dark:border-[#E89B7A]/40 hover:border-accent dark:hover:border-[#E89B7A] cursor-pointer"
-            >
-              <ExternalLink size={12} className="opacity-70" />
-              {paper.coverage.label}
-            </span>
+      <article id="spu" aria-labelledby="spu-title">
+        <div className="spu-copy">
+          <div className="spu-byline">
+            <a href="https://www.unipat.ai/" target="_blank" rel="noopener noreferrer">
+              <img src={unipat} width="22" height="22" alt="" />
+              UniPat AI
+            </a>
+            <span>Co-first author · Preprint</span>
           </div>
-        )}
-      </div>
-    </motion.a>
-  );
-};
-
-export const FeaturedPapers: React.FC = () => {
-  return (
-    <section id="featured" className="py-8">
-      <SectionTitle icon="✦" title="Featured Papers" />
-      <div className="grid gap-6 md:gap-7 md:grid-cols-2">
-        {featured.slice(0, 4).map((paper, idx) => (
-          <PaperCard key={paper.id} paper={paper} index={idx} />
+          <h3 id="spu-title">{projects[0].name}</h3>
+          <p>
+            We ask AI agents to rank experimental outcomes, then compare their predictions with lab
+            measurements across 116 tasks.
+          </p>
+          <div className="spu-actions">
+            {projects[0].links.map(([label, url]) => (
+              <a href={url} key={label} target="_blank" rel="noopener noreferrer">
+                {label}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="spu-image"
+          onClick={() => showProject(0)}
+          aria-haspopup="dialog"
+          aria-label="View SPU cover and paper figure"
+        >
+          <img
+            src={spuVisual}
+            width="998"
+            height="906"
+            alt="Science Prediction Universe"
+            decoding="async"
+          />
+          <span className="view-label">
+            <Maximize2 size={13} aria-hidden="true" /> View cover & figure
+          </span>
+        </button>
+      </article>
+      <div className="projects">
+        {projects.slice(1).map((paper, i) => (
+          <button
+            type="button"
+            key={paper.name}
+            aria-haspopup="dialog"
+            onClick={() => showProject(i + 1)}
+          >
+            <img className="cover" src={covers[i]} alt="" width="1200" height="720" decoding="async" />
+            <span className="project-caption">
+              <strong>{paper.name}</strong>
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </span>
+            <small>{paper.venue}</small>
+          </button>
         ))}
       </div>
+      <dialog
+        ref={dialog}
+        onClose={() => {
+          setTransition(null);
+          setOpen(false);
+        }}
+        aria-labelledby="project-title"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        <article>
+          <div className="heading">
+            <small>{selected.venue}</small>
+            <button className="icon" aria-label="Close project" onClick={() => dialog.current?.close()}>
+              <X />
+            </button>
+          </div>
+          <h2 id="project-title">{selected.name}</h2>
+          <p>{selected.summary}</p>
+          <div className="mix-selector" role="group" aria-label="Project views">
+            {index !== 0 && (
+              <button aria-pressed={poster} onClick={() => setPoster(true)}>
+                Project cover
+              </button>
+            )}
+            <button
+              aria-pressed={!poster && (transition ?? experiment)}
+              onClick={() => selectView(true)}
+            >
+              {index === 0 ? "Project cover" : "Interactive demo"}
+            </button>
+            <button
+              aria-pressed={!poster && !(transition ?? experiment)}
+              onClick={() => selectView(false)}
+            >
+              Paper figure
+            </button>
+          </div>
+          {index === 0 ? (
+            <button
+              className="figure-view"
+              type="button"
+              onClick={() => selectView(!(transition ?? experiment))}
+              aria-label={experiment ? "Show SPU paper figure" : "Show SPU project cover"}
+            >
+              {experiment ? (
+                <img
+                  className="spu-banner"
+                  src={spuBanner}
+                  width="1880"
+                  height="800"
+                  alt="Science Prediction Universe · UniPat AI"
+                />
+              ) : (
+                <img
+                  alt="Science Prediction Universe paper figure"
+                  src={selected.figure}
+                  width="1800"
+                  height="1227"
+                />
+              )}
+              {transition !== null && (
+                <Mosaic
+                  key={String(transition)}
+                  index={0}
+                  midpoint={() => setExperiment(transition)}
+                  done={() => {
+                    setExperiment(transition);
+                    setTransition(null);
+                  }}
+                />
+              )}
+            </button>
+          ) : poster ? (
+            <img
+              className="art-poster"
+              src={covers[index - 1]}
+              alt={selected.name + " cover illustration"}
+            />
+          ) : experiment ? (
+            open && <Experiment n={index} />
+          ) : (
+            <img alt={`${selected.name} paper figure`} src={selected.figure} />
+          )}
+          <div className="resources">
+            {selected.links.map(([label, url]) => (
+              <a href={url} key={label} target="_blank" rel="noopener noreferrer">
+                {label}
+                <ArrowUpRight size={14} />
+              </a>
+            ))}
+          </div>
+        </article>
+      </dialog>
     </section>
   );
-};
+}

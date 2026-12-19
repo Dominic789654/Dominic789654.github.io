@@ -1,34 +1,28 @@
-import React from 'react';
-import { SectionTitle } from './SectionTitle';
-
-export const Research: React.FC = () => {
+export function Research() {
   return (
-    <section id="research" className="py-8">
-      <SectionTitle icon="🌋" title="Research Interests" />
-      <div className="mt-4 font-serif text-lg text-ink-2 dark:text-[#D5D0C6] leading-relaxed">
-        <ul className="space-y-3 list-disc pl-5">
-          <li>
-            <strong className="font-medium text-ink dark:text-[#E8E4DC]">Efficient inference:</strong>{" "}
-            long-context modeling, KV-cache compression, and memory-efficient
-            serving for language and multimodal models.
-          </li>
-          <li>
-            <strong className="font-medium text-ink dark:text-[#E8E4DC]">Reasoning and tool use:</strong>{" "}
-            adaptive test-time compute, token-efficient reasoning, and reliable
-            multi-turn tool calling.
-          </li>
-          <li>
-            <strong className="font-medium text-ink dark:text-[#E8E4DC]">Agent memory:</strong>{" "}
-            online memory, retrieval, and continual learning for agents that
-            improve through interaction.
-          </li>
-          <li>
-            <strong className="font-medium text-ink dark:text-[#E8E4DC]">AI for science:</strong>{" "}
-            wet-lab outcome prediction, including whether language-model agents
-            can rank real experimental results.
-          </li>
-        </ul>
-      </div>
+    <section id="research" className="areas">
+      <h2>Research interests</h2>
+      <p>My long-term goal is accelerating the arrival of AGI. Three questions guide my research.</p>
+      <dl className="rows">
+        <div>
+          <dt>AI for Scientific Discovery</dt>
+          <dd>Can agents predict and rank the results of experiments they haven’t seen?</dd>
+        </div>
+        <div>
+          <dt>Efficient inference</dt>
+          <dd>
+            How can we compress long contexts and visual inputs while preserving the evidence needed for
+            reasoning?
+          </dd>
+        </div>
+        <div>
+          <dt>Memory and reasoning</dt>
+          <dd>
+            What should an agent remember across interactions, and when should it spend more computation
+            or call a tool?
+          </dd>
+        </div>
+      </dl>
     </section>
   );
-};
+}
