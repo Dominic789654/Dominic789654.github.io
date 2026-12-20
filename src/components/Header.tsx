@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Moon, MousePointer2, Play, Sun, X } from "lucide-react";
 import { useTheme } from "../contexts/ThemeContext";
-import cv from "../assets/cv/XiangLiu_resume_2026_1031.pdf";
+import cv from "../../cv/Xiang_Liu_Resume.pdf";
 
 const nav = [
   ["about", "Home"],
