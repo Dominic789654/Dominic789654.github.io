@@ -27,6 +27,7 @@ export const TOPIC_OF: Record<number, (typeof TOPICS)[number]> = {
   31: "Reasoning & Test-time Compute",
   29: "Reasoning & Test-time Compute",
   // Model Compression & Efficient Training
+  52: "Model Compression & Efficient Training",
   26: "Model Compression & Efficient Training",
   14: "Model Compression & Efficient Training",
   17: "Model Compression & Efficient Training",
@@ -64,6 +65,7 @@ export const TOPIC_OF: Record<number, (typeof TOPICS)[number]> = {
 export interface Publication {
   id: number;
   title: string;
+  shortName?: string;
   authors: string;
   venue: string;
   links: { paper: string; code?: string; project?: string; dataset?: string; blog?: string; x?: string };
@@ -84,6 +86,17 @@ export const fullPublications: Publication[] = [
       dataset: "https://huggingface.co/datasets/UnipatAI/SPU",
       blog: "https://unipat.ai/blog/SciencePredictionUniverse",
       x: "https://x.com/Dominicliu12/status/2121113245989933177",
+    },
+  },
+  {
+    id: 52,
+    title: "Enhancing Knowledge Injection with Surrounding Backgrounds in Continual Training LLMs",
+    shortName: "KnowContext",
+    authors:
+      "Zichen Tang, Zhenheng Tang, Yifan Hou, Peijie Dong, Xiang Liu, Shaohuai Shi, Xiaowen Chu, Bo Li",
+    venue: "ICLR 2027",
+    links: {
+      paper: "https://openreview.net/forum?id=mgffGRI0Yj",
     },
   },
   {
@@ -517,6 +530,7 @@ function byIds(ids: number[]) {
   });
 }
 
+export const knowContext = byIds([52])[0];
 export const selectedPublications = byIds([18, 41, 32, 33, 19, 15, 12, 26, 21, 23]);
 export const preprints = byIds([51, 49, 45, 42, 36, 37, 35, 9, 11, 17]);
 

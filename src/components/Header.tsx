@@ -29,7 +29,7 @@ export function Header({ enabled, toggle: switchMotion }: { enabled: boolean; to
     const jump = () => {
       const id = location.hash.slice(1);
       const target = document.getElementById(
-        /^(?:topic-.+|full-publications|preprints)$/.test(id) ? "publications" : id,
+        /^(?:topic-.+|paper-\d+|full-publications|preprints)$/.test(id) ? "publications" : id,
       );
       if (target) target.scrollIntoView({ behavior: "instant" });
     };

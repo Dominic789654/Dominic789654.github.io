@@ -42,7 +42,7 @@ const rows = tracksByYear.map(({ track, groups, ordered }, row) => {
     group.map((paper, i) => {
       const x = columns[j].center + ((i - (group.length - 1) / 2) * columns[j].width) / weights[j];
       const y = 22 + 4 * Math.sin((row + 1) * 1.77 + j * 2.15 + i * 0.65);
-      return { paper, x, y };
+      return { paper, x, y, label: paper.shortName ?? names[paper.id] };
     }),
   );
   const path = nodes
@@ -158,7 +158,7 @@ export function ResearchMap({ motion }: { motion: boolean }) {
                   vectorEffect="non-scaling-stroke"
                 />
               </svg>
-              {nodes.map(({ paper, x, y }) => (
+              {nodes.map(({ paper, x, y, label }) => (
                 <button
                   type="button"
                   key={paper.id}
@@ -172,7 +172,7 @@ export function ResearchMap({ motion }: { motion: boolean }) {
                   onClick={() => select(paper)}
                 >
                   <i />
-                  {names[paper.id] && <span>{names[paper.id]}</span>}
+                  {label && <span>{label}</span>}
                 </button>
               ))}
               <div className="map-compact">

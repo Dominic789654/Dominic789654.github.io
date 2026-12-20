@@ -40,7 +40,7 @@ test('stats count the full list once, excluding the earlier Macaron Preview', ()
   assert.equal(stats.reduce((total, group) => total + group.count, 0), fullPublications.length - 1);
   assert.equal(stats.find((group) => group.category === 'Technical reports').count, 1);
   const main = new Map(stats.find((group) => group.category === 'Main conferences').venues);
-  assert.equal(main.get('ICLR'), 2);
+  assert.equal(main.get('ICLR'), 3);
   assert.equal(main.get('NeurIPS'), 5);
   assert.equal(stats.some((group) => group.category === 'Other'), false);
 });
@@ -78,6 +78,26 @@ test('CAFES, Probing Values, and the full Macaron report match verified sources'
 test('NestedKV, CondenseVLM, and EVOQUANT preserve their main/workshop distinctions', () => {
   for (const id of [46, 47]) assert.equal(paper(id).venue, 'EMNLP 2026 Main, Poster');
   assert.equal(paper(48).venue, 'FinNLP 2026 (EMNLP Workshop), Poster');
+});
+
+test('KnowContext is a single ICLR 2027 collaboration with the accepted forum and author order', () => {
+  const item = paper(52);
+  assert.equal(item.shortName, 'KnowContext');
+  assert.equal(item.title, 'Enhancing Knowledge Injection with Surrounding Backgrounds in Continual Training LLMs');
+  assert.equal(item.venue, 'ICLR 2027');
+  assert.equal(publicationCategory(item.venue), 'Main conferences');
+  assert.equal(trackOf(item).slug, 'training');
+  assert.equal(item.authors, 'Zichen Tang, Zhenheng Tang, Yifan Hou, Peijie Dong, Xiang Liu, Shaohuai Shi, Xiaowen Chu, Bo Li');
+  assert.equal(item.links.paper, 'https://openreview.net/forum?id=mgffGRI0Yj');
+  assert.equal(fullPublications.filter(p => p.title === item.title || p.links.paper === item.links.paper).length, 1);
+  assert.ok(!selectedPublications.includes(item) && !preprints.includes(item));
+  const entry = indexBibliography(bib, fullPublications).get(item.id);
+  assert.equal(entry.year, 2027);
+  assert.match(entry.bib, /^@inproceedings\{tang2027knowcontext,/);
+  assert.ok(entry.bib.includes(item.links.paper));
+  assert.ok(entry.bib.includes(item.authors.split(', ').join(' and ')));
+  const news = read('src/components/News.tsx');
+  assert.match(news, /date: "Dec 2026"[\s\S]*?knowContext\.shortName[\s\S]*?knowContext\.venue/);
 });
 
 test('SPU stays a locked co-first preprint and is not selected', () => {

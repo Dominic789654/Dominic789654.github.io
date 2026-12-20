@@ -1,4 +1,5 @@
 import React from "react";
+import { knowContext } from "./publicationData";
 
 interface NewsItem {
   id: number;
@@ -10,6 +11,20 @@ export const News: React.FC = () => {
   const FRONT_COUNT = 5;
   const [showEarlier, setShowEarlier] = React.useState(false);
   const newsItems: NewsItem[] = [
+    {
+      id: -14,
+      date: "Dec 2026",
+      content: (
+        <>
+          <a href={`#paper-${knowContext.id}`}>{knowContext.shortName}</a> was accepted at{" "}
+          <strong>{knowContext.venue}</strong>. We study how adding context to new facts during training
+          helps language models use them in unfamiliar tasks.{" "}
+          <a href={knowContext.links.paper} target="_blank" rel="noopener noreferrer">
+            OpenReview
+          </a>
+        </>
+      ),
+    },
     {
       id: -13,
       date: "Nov 2026",

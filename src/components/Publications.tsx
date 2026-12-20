@@ -18,16 +18,21 @@ const lists = { Selected: selectedPublications, Preprints: preprints, All: fullP
 type Mode = keyof typeof lists;
 const stats = summarizePublications(fullPublications);
 const trackFromHash = () => tracks.find((t) => location.hash === "#topic-" + t.slug)?.slug ?? "";
+const paperFromHash = () => fullPublications.find((paper) => location.hash === `#paper-${paper.id}`);
+const paperQuery = () => {
+  const paper = paperFromHash();
+  return paper?.shortName ?? paper?.title ?? "";
+};
 const defaultMode = () =>
   location.hash === "#preprints"
     ? "Preprints"
-    : location.hash === "#full-publications" || trackFromHash()
+    : location.hash === "#full-publications" || trackFromHash() || paperFromHash()
       ? "All"
       : "Selected";
 export function Publications() {
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [expanded, setExpanded] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(paperQuery);
   const [venue, setVenue] = useState("");
   const [track, setTrack] = useState<string>(trackFromHash);
   function reset() {
@@ -39,10 +44,12 @@ export function Publications() {
   useEffect(() => {
     const change = () => {
       const slug = trackFromHash();
-      if (!slug && !["#full-publications", "#preprints"].includes(location.hash)) return;
+      const target = paperQuery();
+      if (!target && !slug && !["#full-publications", "#preprints"].includes(location.hash)) return;
       reset();
       setMode(defaultMode());
       setTrack(slug);
+      setQuery(target);
       document.getElementById("publications")?.scrollIntoView({ behavior: "instant" });
     };
     change();
@@ -58,6 +65,7 @@ export function Publications() {
     if (track && (t.slug !== track || p.isPreview)) return false;
     return [
       p.title,
+      p.shortName,
       p.authors,
       p.venue,
       venueOf(p),
