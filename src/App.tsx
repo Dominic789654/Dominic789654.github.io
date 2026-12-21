@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { PaperMotionProvider } from "./components/PaperMotion";
 import { LiveSwarm } from "./components/LiveSwarm";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { CitationProvider } from "./contexts/CitationContext";
@@ -43,6 +44,7 @@ export default function App() {
     <ThemeProvider>
       <CitationProvider>
         <Header enabled={playing} toggle={() => setMotion(!playing)} />
+        <PaperMotionProvider enabled={playing}>
         <main className="wrap" id="main">
           <About interactive={playing} />
           <FeaturedPapers />
@@ -56,6 +58,7 @@ export default function App() {
           <Service />
           <Interests />
         </main>
+        </PaperMotionProvider>
         <Footer />
         {playing && <LiveSwarm stop={stop} />}
       </CitationProvider>

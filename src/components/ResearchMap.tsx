@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { publicationYear } from "./catalog";
 import { fullPublications, trackOf, tracks, type Publication } from "./publicationData";
+import { PaperMotionButton } from "./PaperMotion";
+import { motionStories } from "./motionStories";
 import { PaperThumb } from "./PaperThumb";
 import { CopyBib } from "./PublicationCard";
 import "./map.css";
@@ -100,7 +102,9 @@ export function ResearchMap({ motion }: { motion: boolean }) {
       el.classList.remove("drawn");
     };
   }, [motion]);
-  const [selected, select] = useState<Publication>(papers.find((p) => p.id === 51) ?? papers[0]);
+  const [chosen, select] = useState<Publication>(papers.find((p) => p.id === 51) ?? papers[0]);
+  const [peek, setPeek] = useState<Publication | null>(null);
+  const selected = peek ?? chosen;
   const topic = trackOf(selected);
   const { ordered } = rows.find((row) => row.track === topic)!;
   const index = ordered.indexOf(selected);
@@ -164,7 +168,11 @@ export function ResearchMap({ motion }: { motion: boolean }) {
                   key={paper.id}
                   className="map-node"
                   data-paper={paper.id}
-                  aria-pressed={selected === paper}
+                  aria-pressed={chosen === paper}
+                  onPointerEnter={e => { if (e.pointerType === "mouse") setPeek(paper); }}
+                  onPointerLeave={() => setPeek(null)}
+                  onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setPeek(paper); }}
+                  onBlur={() => setPeek(null)}
                   aria-label={publicationYear(paper) + " · " + paper.title}
                   data-hint={publicationYear(paper) + " · " + paper.title}
                   data-edge={x > 79 ? "right" : x < 16 ? "left" : undefined}
@@ -210,8 +218,8 @@ export function ResearchMap({ motion }: { motion: boolean }) {
             </div>
           </div>
         ))}
-        <div className="map-detail">
-          <PaperThumb paper={selected} />
+        <div className="map-detail" data-motion-item="">
+          {motionStories[selected.id] ? <PaperMotionButton paper={selected} targeted={!!peek} /> : <PaperThumb paper={selected} />}
           <div className="map-info" aria-live="polite">
             <small>
               {selected.venue}

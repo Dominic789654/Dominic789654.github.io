@@ -4,6 +4,8 @@ import { useCitations } from "../contexts/CitationContext";
 import { getCitationCountForPaper } from "../contexts/citationUtils";
 import { entryFor, publicationYear } from "./catalog";
 import type { Publication } from "./publicationData";
+import { PaperMotionButton } from "./PaperMotion";
+import { motionStories } from "./motionStories";
 import { PaperThumb } from "./PaperThumb";
 
 const resources = {
@@ -90,10 +92,11 @@ export function PublicationCard({ publication: item }: { publication: Publicatio
   const { paperCitations, date } = useCitations();
   const count = getCitationCountForPaper(paperCitations, item.title);
   return (
-    <article className="pub" id={`paper-${item.id}`}>
+    <article className="pub" data-motion-item="" id={`paper-${item.id}`}>
+      {motionStories[item.id] ? <PaperMotionButton paper={item} /> : (
       <a className="thumb-link" href={item.links.paper} aria-label={`Read ${item.title}`} tabIndex={-1}>
         <PaperThumb paper={item} />
-      </a>
+      </a>)}
       <div className="venue">
         {item.venue}
         {item.venue === "arXiv preprint" && publicationYear(item) ? " · " + publicationYear(item) : ""}

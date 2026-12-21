@@ -3,7 +3,7 @@ const text =
   "#name,.bio>p,.spu-copy>h3,.spu-copy>p,main section>h2,.heading>h2,.writing h3,.writing p,.rows h3,.rows p,.rows dt,.rows dd,#news li>div,.pub h3,.pub p,.topic>h3,.honors li,#research>p,#life>p";
 const picture = ".portrait,.spu-image,.projects>button";
 const block =
-  ".spu-byline,.affiliations>a,.social>a,.metrics,.writing small,.rows small,.resources:not(.map-info .resources),.pub .venue,.heading>a,#experience li>span,footer.wrap";
+  ".spu-byline,.affiliations>a,.social>a,.metrics,.writing small,.rows small,.resources:not(.map-info .resources, dialog .resources),.pub .venue,.heading>a,#experience li>span,footer.wrap";
 export const targets = [text, picture, block].join(",");
 export type Target = ReturnType<typeof measure>;
 
